@@ -136,3 +136,10 @@ revoke all on function public.nook_accept_invites() from public, anon;
 revoke all on function public.nook_set_task_done(uuid, boolean) from public, anon;
 grant execute on function public.nook_accept_invites() to authenticated;
 grant execute on function public.nook_set_task_done(uuid, boolean) to authenticated;
+
+-- Table permissions for signed-in users (newer Supabase projects don't grant these automatically).
+-- Row-level security above still limits every row to its owner / assignee.
+grant usage on schema public to authenticated;
+grant select, insert, update on public.nook_state to authenticated;
+grant select, insert, update, delete on public.nook_teams, public.nook_team_members, public.nook_team_tasks to authenticated;
+grant execute on function public.nook_is_team_owner(uuid), public.nook_my_team_ids(), public.nook_my_member_ids() to authenticated;

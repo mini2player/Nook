@@ -62,7 +62,9 @@
 
   Y.signIn = async (email, password) => { takeSession(await authPost('token?grant_type=password', { email, password })); await firstSync(); };
   Y.signUp = async (email, password) => {
-    const j = await authPost('signup', { email, password });
+    // the confirmation email links back to this app (falls back to the Site URL set in Supabase)
+    const back = encodeURIComponent(location.origin + location.pathname);
+    const j = await authPost('signup?redirect_to=' + back, { email, password });
     if (j.access_token) { takeSession(j); await firstSync(); return 'in'; }
     return 'confirm';
   };
@@ -339,10 +341,37 @@
   }
 
   /* ---------------- start ---------------- */
-  Y.start = function () {
+  /* opening the link in the confirmation email lands here with tokens in the address: sign straight in */
+  async function captureRedirect() {
+    const h = location.hash;
+    if (!/access_token=/.test(h)) {
+      if (/error_description=/.test(h)) {
+        const p = new URLSearchParams(h.replace(/^#\/?/, ''));
+        history.replaceState(null, '', location.pathname + '#/b/root');
+        N.ui.toast(p.get('error_description') || 'That link did not work — try signing in');
+      }
+      return false;
+    }
+    const p = new URLSearchParams(h.replace(/^#\/?/, ''));
+    history.replaceState(null, '', location.pathname + '#/b/root');
+    const access = p.get('access_token');
+    const r = await fetch(BASE + '/auth/v1/user', { headers: { apikey: KEY, Authorization: 'Bearer ' + access } });
+    if (!r.ok) return false;
+    const user = await r.json();
+    takeSession({ access_token: access, refresh_token: p.get('refresh_token'), expires_in: +p.get('expires_in') || 3600, user });
+    N.ui.toast('Email confirmed — you are signed in');
+    await firstSync();
+    return true;
+  }
+
+  Y.start = async function () {
     if (!Y.enabled) return;
-    if (Y.session && Y.meta.uid !== Y.session.user.id) { Y.meta = { ...freshMeta(), uid: Y.session.user.id, dirty: true }; saveMeta(); }
-    if (Y.session) { setStatus(Y.meta.dirty ? 'pending' : 'synced'); Y.syncNow(); }
+    let captured = false;
+    try { captured = await captureRedirect(); } catch (e) { /* fall back to normal start */ }
+    if (!captured) {
+      if (Y.session && Y.meta.uid !== Y.session.user.id) { Y.meta = { ...freshMeta(), uid: Y.session.user.id, dirty: true }; saveMeta(); }
+      if (Y.session) { setStatus(Y.meta.dirty ? 'pending' : 'synced'); Y.syncNow(); }
+    }
     document.addEventListener('visibilitychange', () => { if (!document.hidden) Y.syncNow(); });
     window.addEventListener('online', () => Y.syncNow());
     window.addEventListener('focus', () => Y.syncNow());

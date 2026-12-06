@@ -1,5 +1,5 @@
 /* Nook service worker — caches the app so it opens offline */
-const CACHE = 'nook-v3';
+const CACHE = 'nook-v4';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './css/styles.css',
   './js/core.js', './js/config.js', './js/store.js', './js/sync.js', './js/ui.js', './js/sketch.js', './js/canvas.js', './js/projects.js', './js/team.js','./js/app.js',
