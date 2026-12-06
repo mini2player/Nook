@@ -1,4 +1,4 @@
-/* Nook — "Get the app" page (#/install): one-tap install where the browser allows it,
+/* M2P — "Get the app" page (#/install): one-tap install where the browser allows it,
    step-by-step for iPhone/iPad and Android otherwise, plus a link to share with others. */
 (function () {
   const N = window.Nook, icon = N.icon, esc = N.esc;
@@ -14,7 +14,7 @@
   I.url = () => location.origin + location.pathname.replace(/index\.html$/, '') + '#/install';
 
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); I.prompt = e; refresh(); });
-  window.addEventListener('appinstalled', () => { I.prompt = null; N.ui.toast('Nook is installed — open it from your home screen'); refresh(); });
+  window.addEventListener('appinstalled', () => { I.prompt = null; N.ui.toast('M2P is installed — open it from your home screen'); refresh(); });
   function refresh() { if (el && el.isConnected) I.render(el); if (N.app && N.app.refreshHeader) N.app.refreshHeader(); }
 
   I.run = async () => {
@@ -37,30 +37,30 @@
         ${step(1, 'Open <b>' + esc(I.url().replace(/^https?:\/\//, '')) + '</b> in <b>Safari</b>')}
         ${step(2, `Tap the <b>Share</b> button ${shareIc} at the bottom (top on iPad)`)}
         ${step(3, 'Scroll down and tap <b>Add to Home Screen</b>')}
-        ${step(4, 'Tap <b>Add</b> — Nook appears on your home screen like any app')}
+        ${step(4, 'Tap <b>Add</b> — M2P appears on your home screen like any app')}
       </ol>
     </section>`;
   }
   function androidCard(here) {
     return `<section class="install-card ${here ? 'here' : ''}" id="get-android">
       <div class="install-card-head"><span class="os-badge">${icon('phone')}</span><div><h2>Android</h2>${here ? '<span class="chip">This device</span>' : ''}</div></div>
-      ${here && I.prompt ? `<button class="btn primary block big" data-act="do-install">${icon('install')}<span>Install Nook</span></button><p class="muted small center">One tap — no app store needed.</p>` : ''}
+      ${here && I.prompt ? `<button class="btn primary block big" data-act="do-install">${icon('install')}<span>Install M2P</span></button><p class="muted small center">One tap — no app store needed.</p>` : ''}
       <ol class="steps">
         ${step(1, 'Open <b>' + esc(I.url().replace(/^https?:\/\//, '')) + '</b> in <b>Chrome</b>')}
         ${step(2, `Tap the menu ${dotsIc} at the top right`)}
         ${step(3, 'Tap <b>Install app</b> (or <b>Add to Home screen</b>)')}
-        ${step(4, 'Tap <b>Install</b> — Nook opens full screen from your app drawer')}
+        ${step(4, 'Tap <b>Install</b> — M2P opens full screen from your app drawer')}
       </ol>
     </section>`;
   }
   function desktopCard(here) {
     return `<section class="install-card ${here ? 'here' : ''}" id="get-desktop">
       <div class="install-card-head"><span class="os-badge">${icon('monitor')}</span><div><h2>Computer</h2>${here ? '<span class="chip">This device</span>' : ''}</div></div>
-      ${here && I.prompt ? `<button class="btn primary block big" data-act="do-install">${icon('install')}<span>Install Nook</span></button>` : ''}
+      ${here && I.prompt ? `<button class="btn primary block big" data-act="do-install">${icon('install')}<span>Install M2P</span></button>` : ''}
       <ol class="steps">
-        ${step(1, 'Open Nook in <b>Chrome</b> or <b>Edge</b>')}
+        ${step(1, 'Open M2P in <b>Chrome</b> or <b>Edge</b>')}
         ${step(2, `Click the install icon ${icon('install')} at the right end of the address bar`)}
-        ${step(3, 'Click <b>Install</b> — Nook gets its own window and a desktop shortcut')}
+        ${step(3, 'Click <b>Install</b> — M2P gets its own window and a desktop shortcut')}
       </ol>
       <p class="muted small">On a Mac with Safari: <b>File</b> → <b>Add to Dock</b>.</p>
     </section>`;
@@ -75,8 +75,8 @@
       <div class="install-hero">
         <img src="icons/icon-192.png" alt="" class="install-logo">
         <div>
-          <h1>Get Nook on your phone</h1>
-          <p class="muted">Install Nook on iPhone, iPad, Android or your computer. It opens full screen, works offline and syncs when you sign in.</p>
+          <h1>Get M2P on your phone</h1>
+          <p class="muted">Install M2P on iPhone, iPad, Android or your computer. It opens full screen, works offline and syncs when you sign in.</p>
         </div>
       </div>
       ${I.standalone() ? `<p class="notice ok">${icon('check')} You're using the installed app.</p>` : ''}
@@ -85,7 +85,7 @@
         <a class="store-btn ${p === 'android' ? 'on' : ''}" href="#get-android" data-jump="get-android">${icon('phone')}<span><small>Install on</small>Android</span></a>
       </div>
       <div class="install-link">
-        <span class="small muted">Link to install Nook — send it to your phone or to your team</span>
+        <span class="small muted">Link to install M2P — send it to your phone or to your team</span>
         <div class="copy-row"><input class="input" readonly value="${esc(I.url())}"><button class="btn" data-act="copy-link">Copy</button>${navigator.share ? `<button class="btn primary" data-act="share-link">Share…</button>` : ''}</div>
       </div>
       <div class="install-cards">${order.map((k) => cards[k](k === p)).join('')}</div>
@@ -104,6 +104,6 @@
       if (navigator.clipboard) navigator.clipboard.writeText(I.url()).then(done, () => { el.querySelector('.copy-row input').select(); });
       else { el.querySelector('.copy-row input').select(); document.execCommand('copy'); done(); }
     }
-    if (b.dataset.act === 'share-link') navigator.share({ title: 'Nook', text: 'Install Nook — boards, notes and tasks:', url: I.url() }).catch(() => {});
+    if (b.dataset.act === 'share-link') navigator.share({ title: 'M2P', text: 'Install M2P — boards, notes and tasks:', url: I.url() }).catch(() => {});
   });
 })();

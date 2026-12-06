@@ -1,4 +1,4 @@
-/* Nook — dialogs, toasts, sheets, file helpers */
+/* M2P — dialogs, toasts, sheets, file helpers */
 (function () {
   const N = window.Nook, icon = N.icon, esc = N.esc;
   const UI = (N.ui = {});

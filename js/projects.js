@@ -1,4 +1,4 @@
-/* Nook — projects, kanban, task tracking */
+/* M2P — projects, kanban, task tracking */
 (function () {
   const N = window.Nook, S = N.store, icon = N.icon, esc = N.esc;
   const P = (N.projects = {});

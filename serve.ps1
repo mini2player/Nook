@@ -1,4 +1,4 @@
-# Serves Nook on http://localhost:8080 (no Node or Python needed).
+# Serves M2P on http://localhost:8080 (no Node or Python needed).
 #   powershell -ExecutionPolicy Bypass -File serve.ps1            # this computer only
 #   powershell -ExecutionPolicy Bypass -File serve.ps1 -Lan       # also reachable from your phone on the same Wi-Fi (run as admin)
 param([int]$Port = 8080, [switch]$Lan)
@@ -9,7 +9,7 @@ $listener = New-Object System.Net.HttpListener
 $prefix = if ($Lan) { "http://+:$Port/" } else { "http://localhost:$Port/" }
 $listener.Prefixes.Add($prefix)
 $listener.Start()
-Write-Output "Nook running at http://localhost:$Port/  (Ctrl+C to stop)"
+Write-Output "M2P running at http://localhost:$Port/  (Ctrl+C to stop)"
 if ($Lan) {
   Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notmatch '^(127|169)\.' } |
     ForEach-Object { Write-Output "  on your phone: http://$($_.IPAddress):$Port/" }

@@ -1,4 +1,4 @@
-/* Nook — app shell: routing, header, search, settings */
+/* M2P — app shell: routing, header, search, settings */
 (function () {
   const N = window.Nook, S = N.store, icon = N.icon, esc = N.esc;
   const A = (N.app = {});
@@ -66,13 +66,13 @@
     const tab = activeTab();
     const theme = S.state.settings.theme;
     topbar.innerHTML = `
-      <a class="brand" href="#/b/root" title="Home"><span class="logo">${icon('board')}</span><span class="brand-name">Nook</span></a>
+      <a class="brand" href="#/b/root" title="Home"><span class="logo">${icon('board')}</span><span class="brand-name">M2P</span></a>
       <nav class="tabs">${TABS.map((t) => `<a href="${t.href}" class="tab ${tab === t.kind ? 'on' : ''}">${icon(t.icon)}<span>${t.label}</span></a>`).join('')}</nav>
       <div class="crumbs">${crumbs()}</div>
       <div class="top-actions">
         <button class="icon-btn" data-act="undo" title="Undo (Ctrl+Z)" ${S.undoStack.length ? '' : 'disabled'}>${icon('undo')}</button>
         <button class="icon-btn hide-sm" data-act="redo" title="Redo (Ctrl+Shift+Z)" ${S.redoStack.length ? '' : 'disabled'}>${icon('redo')}</button>
-        ${N.install.standalone() || route.kind === 'install' ? '' : `<button class="icon-btn get-app-btn" data-act="get-app" title="Install Nook on your phone or computer">${icon('install')}</button>`}
+        ${N.install.standalone() || route.kind === 'install' ? '' : `<button class="icon-btn get-app-btn" data-act="get-app" title="Install M2P on your phone or computer">${icon('install')}</button>`}
         ${N.sync.buttonHTML()}
         <button class="icon-btn" data-act="search" title="Search (Ctrl+K)">${icon('search')}</button>
         <button class="icon-btn hide-sm" data-act="theme" title="Toggle theme">${icon(theme === 'light' ? 'moon' : 'sun')}</button>
@@ -80,7 +80,7 @@
       </div>`;
     tabbar.innerHTML = TABS.map((t) => `<a href="${t.href}" class="${tab === t.kind ? 'on' : ''}">${icon(t.icon)}<span>${t.label}</span></a>`).join('')
       + `<button data-act="search">${icon('search')}<span>Search</span></button>`;
-    document.title = (route.kind === 'b' ? (S.state.boards[route.id] || {}).name : route.kind === 'p' ? (S.state.projects[route.id] || {}).name : route.kind === 'tasks' ? 'My tasks' : route.kind === 'team' ? 'Team' : route.kind === 'install' ? 'Get the app' : 'Projects') + ' · Nook';
+    document.title = (route.kind === 'b' ? (S.state.boards[route.id] || {}).name : route.kind === 'p' ? (S.state.projects[route.id] || {}).name : route.kind === 'tasks' ? 'My tasks' : route.kind === 'team' ? 'Team' : route.kind === 'install' ? 'Get the app' : 'Projects') + ' · M2P';
   };
 
   function onHeaderClick(e) {
@@ -173,7 +173,7 @@
         ${N.sync.enabled ? `<div class="field"><span>Account &amp; sync</span><button class="btn" data-act="account">${icon('cloud')}<span>${N.sync.session ? esc(N.sync.session.user.email) : 'Sign in to sync across devices'}</span></button></div>` : ''}
         <div class="field"><span>Theme</span><div class="seg full">${[['dark', 'Dark'], ['light', 'Light'], ['system', 'System']].map(([k, l]) => `<button data-theme="${k}" class="${theme === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
         ${standalone ? '' : `<div class="field"><span>Install</span>
-          <div class="btn-row">${N.install.prompt ? `<button class="btn primary" data-act="install">${icon('install')}<span>Install Nook</span></button>` : ''}<button class="btn" data-act="get-app">${icon('phone')}<span>Get the app for iPhone &amp; Android</span></button></div></div>`}
+          <div class="btn-row">${N.install.prompt ? `<button class="btn primary" data-act="install">${icon('install')}<span>Install M2P</span></button>` : ''}<button class="btn" data-act="get-app">${icon('phone')}<span>Get the app for iPhone &amp; Android</span></button></div></div>`}
         <div class="field"><span>Backup</span>
           <div class="btn-row"><button class="btn" data-act="export">${icon('download')}<span>Export backup</span></button><button class="btn" data-act="import">${icon('upload')}<span>Import backup</span></button></div>
           <p class="muted small">Everything is saved on this device (${nBoards} boards, ${nCards} cards, ${nTasks} tasks · ${(size / 1024).toFixed(0)} KB). Export a backup to move it to another device.</p></div>
@@ -204,11 +204,11 @@
         try {
           const data = JSON.parse(await file.text());
           if (!data.boards || !data.rootBoardId) throw new Error('bad');
-          if (!(await N.ui.confirm('Importing replaces everything currently in Nook on this device.', 'Replace', true))) return;
+          if (!(await N.ui.confirm('Importing replaces everything currently in M2P on this device.', 'Replace', true))) return;
           await S.replaceAll(data);
           m.close(); location.hash = '#/b/' + S.state.rootBoardId; render(); applyTheme();
           N.ui.toast('Backup imported');
-        } catch (err) { N.ui.toast('That file is not a Nook backup'); }
+        } catch (err) { N.ui.toast('That file is not a M2P backup'); }
       }
       if (a === 'demo') {
         if (!(await N.ui.confirm('Replace your current content with the demo boards and projects?', 'Replace'))) return;

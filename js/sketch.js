@@ -1,4 +1,4 @@
-/* Nook — full screen sketch editor (pen, marker, eraser) */
+/* M2P — full screen sketch editor (pen, marker, eraser) */
 (function () {
   const N = window.Nook, icon = N.icon;
   const COLORS = ['#1d1d1f', '#e8775a', '#e6b450', '#3fa36b', '#3b82f6', '#8b5cf6', '#e86a9a', '#ffffff'];

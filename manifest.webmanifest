@@ -1,6 +1,6 @@
 {
-  "name": "Nook — boards, notes & projects",
-  "short_name": "Nook",
+  "name": "M2P — boards, notes & projects",
+  "short_name": "M2P",
   "description": "Boards, notes, sketches and project tracking in one place.",
   "start_url": "./index.html#/b/root",
   "scope": "./",

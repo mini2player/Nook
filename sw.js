@@ -1,5 +1,5 @@
-/* Nook service worker — caches the app so it opens offline */
-const CACHE = 'nook-v5';
+/* M2P service worker — caches the app so it opens offline */
+const CACHE = 'nook-v6';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './css/styles.css',
   './js/core.js', './js/config.js', './js/store.js', './js/sync.js', './js/ui.js', './js/sketch.js', './js/canvas.js', './js/projects.js', './js/team.js', './js/install.js', './js/app.js',

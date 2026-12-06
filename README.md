@@ -1,4 +1,4 @@
-# Nook — boards, notes & projects
+# M2P — boards, notes & projects
 
 A visual organiser that runs in any browser and installs on a phone like an app.
 
@@ -39,7 +39,7 @@ Everything is saved in the browser on each device (IndexedDB), so the app works 
 1. Create a free project at supabase.com.
 2. In **SQL Editor**, run [`supabase/setup.sql`](supabase/setup.sql).
 3. Put the project URL and anon/publishable key in [`js/config.js`](js/config.js).
-4. In **Authentication → URL Configuration**, set *Site URL* to where Nook is hosted (used by the confirmation email link). Or turn off *Confirm email* under **Authentication → Sign In / Providers → Email** if it's only for you.
+4. In **Authentication → URL Configuration**, set *Site URL* to where M2P is hosted (used by the confirmation email link). Or turn off *Confirm email* under **Authentication → Sign In / Providers → Email** if it's only for you.
 
 Then use the cloud button in the header to create an account / sign in on each device. Changes sync a moment after you make them, when the app regains focus, and every 30 seconds. If two devices changed things at the same time, both sets of changes are combined card by card. Images are uploaded to a private storage bucket only you can read.
 

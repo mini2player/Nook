@@ -1,4 +1,4 @@
-/* Nook — shared helpers, icons, dates, events */
+/* M2P — shared helpers, icons, dates, events */
 (function () {
   const N = (window.Nook = {});
 

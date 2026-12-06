@@ -1,4 +1,4 @@
-/* Nook — cloud sync with Supabase (auth + one JSON row per user + private image storage).
+/* M2P — cloud sync with Supabase (auth + one JSON row per user + private image storage).
    Talks to Supabase's REST endpoints directly, so there is no library to load.
    Conflicts are resolved with a three-way merge against the last synced copy, card by card. */
 (function () {
@@ -308,7 +308,7 @@
         <div class="auth-forgot"><button type="button" class="link-btn" data-go="forgot">Forgot password?</button></div>
         <p class="auth-msg small"></p>
         <button class="btn primary block" type="submit">Sign in</button>
-        <p class="auth-switch small muted">New to Nook? <button type="button" class="link-btn" data-go="up">Create an account</button></p>`,
+        <p class="auth-switch small muted">New to M2P? <button type="button" class="link-btn" data-go="up">Create an account</button></p>`,
       up: () => `<p class="muted small">Make a free account to back up your work and use it on every device.</p>
         ${emailField()}${pw('password', 'Password (at least 6 characters)', 'new-password')}${pw('password2', 'Confirm password', 'new-password')}
         <p class="auth-msg small"></p>
@@ -387,7 +387,7 @@
     if (/invalid login/i.test(m)) return 'Wrong email or password.';
     if (/not confirmed/i.test(m)) return 'Please confirm your email first (check your inbox).';
     if (/already registered|already exists/i.test(m)) return 'There is already an account with this email. Sign in, or reset your password.';
-    if (/rate limit|too many|security purposes/i.test(m)) return 'Nook has sent too many emails for now. Please try again later (this can take up to an hour).';
+    if (/rate limit|too many|security purposes/i.test(m)) return 'M2P has sent too many emails for now. Please try again later (this can take up to an hour).';
     if (/should be different/i.test(m)) return 'Pick a password different from your old one.';
     try { const j = JSON.parse(m); return j.msg || j.message || j.error_description || m; } catch (e) { return m; }
   }

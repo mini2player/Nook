@@ -1,4 +1,4 @@
-/* Nook — infinite canvas boards
+/* M2P — infinite canvas boards
    Selection is a list of card ids. Cards that share a `group` id are selected and moved together.
    Arrow ends can attach to a card's anchor points ({id, fx, fy}) and follow it when it moves. */
 (function () {

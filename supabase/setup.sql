@@ -1,4 +1,4 @@
--- Nook cloud sync: run this once in Supabase → SQL Editor → New query → Run.
+-- M2P cloud sync: run this once in Supabase → SQL Editor → New query → Run.
 -- It creates one private row per signed-in user and a private image bucket.
 -- Row-level security means each person can only ever read or write their own data.
 

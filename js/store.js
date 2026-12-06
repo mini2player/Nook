@@ -1,4 +1,4 @@
-/* Nook — state, persistence (IndexedDB with localStorage fallback), undo/redo */
+/* M2P — state, persistence (IndexedDB with localStorage fallback), undo/redo */
 (function () {
   const N = window.Nook;
   const DB = 'nook', OS = 'kv', KEY = 'state', LS = 'nook-state';
@@ -57,7 +57,7 @@
           id: 'root', name: 'Home', icon: 'home', color: N.BOARD_COLORS[0], parentId: null, created: Date.now(),
           items: [
             { id: id(), type: 'note', x: 60, y: 60, w: 300, z: 1, accent: '#e8775a',
-              html: '<h3>Welcome to Nook</h3><div>Your space for boards, notes and projects.</div><ul><li>Drag a card from the toolbar onto the canvas</li><li>Double-click empty space to add a note</li><li>Click a board tile to open it</li><li>Ctrl + scroll or pinch to zoom, drag to pan</li><li>Drop a card onto a board tile to move it inside</li></ul>' },
+              html: '<h3>Welcome to M2P</h3><div>Your space for boards, notes and projects.</div><ul><li>Drag a card from the toolbar onto the canvas</li><li>Double-click empty space to add a note</li><li>Click a board tile to open it</li><li>Ctrl + scroll or pinch to zoom, drag to pan</li><li>Drop a card onto a board tile to move it inside</li></ul>' },
             { id: id(), type: 'board', x: 430, y: 70, w: 120, z: 2, boardId: ideas },
             { id: id(), type: 'board', x: 570, y: 70, w: 120, z: 3, boardId: personal },
             { id: id(), type: 'board', x: 710, y: 70, w: 120, z: 4, boardId: work },

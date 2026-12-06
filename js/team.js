@@ -1,4 +1,4 @@
-/* Nook — Team: a leader creates teams, invites people by email and assigns them tasks.
+/* M2P — Team: a leader creates teams, invites people by email and assigns them tasks.
    Members see only the tasks assigned to them and can tick them done; the server stamps the time.
    Lives online in Supabase (tables + rules in supabase/setup.sql). */
 (function () {
@@ -210,7 +210,7 @@
 
   function invite(team) {
     const body = document.createElement('div');
-    body.innerHTML = `<p class="muted small">They'll sign up in Nook with this email and see only the tasks you assign them.</p>
+    body.innerHTML = `<p class="muted small">They'll sign up in M2P with this email and see only the tasks you assign them.</p>
       <form class="inv-form">
         <label class="field"><span>Email</span><input class="input" type="email" name="email" required autocomplete="off"></label>
         <label class="field"><span>Name (optional)</span><input class="input" name="name" autocomplete="off"></label>
@@ -239,7 +239,7 @@
   }
 
   function inviteText(team, mem) {
-    return `Hi${mem.name ? ' ' + mem.name : ''}! I've added you to my team "${team.name}" on Nook.\n\n1. Open ${appUrl()}\n2. Tap the cloud button at the top → Create an account, using ${mem.email}\n3. Open the Team tab to see the tasks I give you.\n\nGet Nook on your phone (iPhone or Android): ${N.install.url()}`;
+    return `Hi${mem.name ? ' ' + mem.name : ''}! I've added you to my team "${team.name}" on M2P.\n\n1. Open ${appUrl()}\n2. Tap the cloud button at the top → Create an account, using ${mem.email}\n3. Open the Team tab to see the tasks I give you.\n\nGet M2P on your phone (iPhone or Android): ${N.install.url()}`;
   }
   function shareInvite(team, mem) {
     const text = inviteText(team, mem);
