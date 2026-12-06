@@ -387,7 +387,7 @@
     if (/invalid login/i.test(m)) return 'Wrong email or password.';
     if (/not confirmed/i.test(m)) return 'Please confirm your email first (check your inbox).';
     if (/already registered|already exists/i.test(m)) return 'There is already an account with this email. Sign in, or reset your password.';
-    if (/rate limit|too many|security purposes/i.test(m)) return 'Too many emails sent just now. Please wait a minute and try again.';
+    if (/rate limit|too many|security purposes/i.test(m)) return 'Nook has sent too many emails for now. Please try again later (this can take up to an hour).';
     if (/should be different/i.test(m)) return 'Pick a password different from your old one.';
     try { const j = JSON.parse(m); return j.msg || j.message || j.error_description || m; } catch (e) { return m; }
   }
