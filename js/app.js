@@ -6,7 +6,6 @@
   const topbar = document.getElementById('topbar');
   const tabbar = document.getElementById('tabbar');
   let route = { kind: 'b', id: 'root' };
-  let installPrompt = null;
 
   function parse() {
     const h = location.hash.replace(/^#\/?/, '');
@@ -16,6 +15,7 @@
     if (kind === 'projects') return { kind: 'projects' };
     if (kind === 'tasks') return { kind: 'tasks' };
     if (kind === 'team') return { kind: 'team' };
+    if (kind === 'install') return { kind: 'install' };
     return { kind: 'b', id: S.state.rootBoardId };
   }
 
@@ -31,6 +31,7 @@
     else if (route.kind === 'projects') N.projects.renderList(view);
     else if (route.kind === 'tasks') N.projects.renderTasks(view);
     else if (route.kind === 'team') N.team.render(view);
+    else if (route.kind === 'install') N.install.render(view);
     A.refreshHeader();
   }
   A.rerender = render;
@@ -57,6 +58,7 @@
     }
     if (route.kind === 'projects') return `<span class="crumb current">${icon('project')}<span>Projects</span></span>`;
     if (route.kind === 'team') return `<span class="crumb current">${icon('users')}<span>Team</span></span>`;
+    if (route.kind === 'install') return `<span class="crumb current">${icon('install')}<span>Get the app</span></span>`;
     return `<span class="crumb current">${icon('tasks')}<span>My tasks</span></span>`;
   }
 
@@ -70,6 +72,7 @@
       <div class="top-actions">
         <button class="icon-btn" data-act="undo" title="Undo (Ctrl+Z)" ${S.undoStack.length ? '' : 'disabled'}>${icon('undo')}</button>
         <button class="icon-btn hide-sm" data-act="redo" title="Redo (Ctrl+Shift+Z)" ${S.redoStack.length ? '' : 'disabled'}>${icon('redo')}</button>
+        ${N.install.standalone() || route.kind === 'install' ? '' : `<button class="icon-btn get-app-btn" data-act="get-app" title="Install Nook on your phone or computer">${icon('install')}</button>`}
         ${N.sync.buttonHTML()}
         <button class="icon-btn" data-act="search" title="Search (Ctrl+K)">${icon('search')}</button>
         <button class="icon-btn hide-sm" data-act="theme" title="Toggle theme">${icon(theme === 'light' ? 'moon' : 'sun')}</button>
@@ -77,7 +80,7 @@
       </div>`;
     tabbar.innerHTML = TABS.map((t) => `<a href="${t.href}" class="${tab === t.kind ? 'on' : ''}">${icon(t.icon)}<span>${t.label}</span></a>`).join('')
       + `<button data-act="search">${icon('search')}<span>Search</span></button>`;
-    document.title = (route.kind === 'b' ? (S.state.boards[route.id] || {}).name : route.kind === 'p' ? (S.state.projects[route.id] || {}).name : route.kind === 'tasks' ? 'My tasks' : route.kind === 'team' ? 'Team' : 'Projects') + ' · Nook';
+    document.title = (route.kind === 'b' ? (S.state.boards[route.id] || {}).name : route.kind === 'p' ? (S.state.projects[route.id] || {}).name : route.kind === 'tasks' ? 'My tasks' : route.kind === 'team' ? 'Team' : route.kind === 'install' ? 'Get the app' : 'Projects') + ' · Nook';
   };
 
   function onHeaderClick(e) {
@@ -89,6 +92,7 @@
     if (a === 'search') openSearch();
     if (a === 'settings') openSettings();
     if (a === 'account') N.sync.openAccount();
+    if (a === 'get-app') location.hash = '#/install';
     if (a === 'theme') { S.state.settings.theme = S.state.settings.theme === 'light' ? 'dark' : 'light'; S.save(); applyTheme(); A.refreshHeader(); }
   }
   topbar.addEventListener('click', onHeaderClick);
@@ -161,7 +165,7 @@
     const nBoards = Object.keys(S.state.boards).length;
     const nCards = Object.values(S.state.boards).reduce((n, b) => n + b.items.length, 0);
     const nTasks = S.projectList().reduce((n, p) => n + p.tasks.length, 0);
-    const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    const standalone = N.install.standalone();
     const m = N.ui.modal({
       title: 'Settings',
       cls: 'settings-modal',
@@ -169,8 +173,7 @@
         ${N.sync.enabled ? `<div class="field"><span>Account &amp; sync</span><button class="btn" data-act="account">${icon('cloud')}<span>${N.sync.session ? esc(N.sync.session.user.email) : 'Sign in to sync across devices'}</span></button></div>` : ''}
         <div class="field"><span>Theme</span><div class="seg full">${[['dark', 'Dark'], ['light', 'Light'], ['system', 'System']].map(([k, l]) => `<button data-theme="${k}" class="${theme === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
         ${standalone ? '' : `<div class="field"><span>Install</span>
-          ${installPrompt ? `<button class="btn" data-act="install">${icon('install')}<span>Install Nook as an app</span></button>` : ''}
-          <p class="muted small">On iPhone/iPad: open in Safari, tap <b>Share</b> → <b>Add to Home Screen</b>. On Android: browser menu → <b>Install app</b>. On desktop Chrome/Edge: the install icon in the address bar.</p></div>`}
+          <div class="btn-row">${N.install.prompt ? `<button class="btn primary" data-act="install">${icon('install')}<span>Install Nook</span></button>` : ''}<button class="btn" data-act="get-app">${icon('phone')}<span>Get the app for iPhone &amp; Android</span></button></div></div>`}
         <div class="field"><span>Backup</span>
           <div class="btn-row"><button class="btn" data-act="export">${icon('download')}<span>Export backup</span></button><button class="btn" data-act="import">${icon('upload')}<span>Import backup</span></button></div>
           <p class="muted small">Everything is saved on this device (${nBoards} boards, ${nCards} cards, ${nTasks} tasks · ${(size / 1024).toFixed(0)} KB). Export a backup to move it to another device.</p></div>
@@ -192,7 +195,8 @@
       if (!b) return;
       const a = b.dataset.act;
       if (a === 'account') { m.close(); N.sync.openAccount(); return; }
-      if (a === 'install' && installPrompt) { installPrompt.prompt(); installPrompt = null; m.close(); }
+      if (a === 'install') { m.close(); N.install.run(); }
+      if (a === 'get-app') { m.close(); location.hash = '#/install'; }
       if (a === 'export') N.ui.download(`nook-backup-${N.isoDate()}.json`, JSON.stringify(S.state));
       if (a === 'import') {
         const [file] = await N.ui.pickFile('application/json,.json');
@@ -233,7 +237,6 @@
   });
 
   /* ---------------- boot ---------------- */
-  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installPrompt = e; });
   window.addEventListener('hashchange', render);
   N.on('save-error', () => N.ui.toast('Storage is full — export a backup and remove large images'));
 

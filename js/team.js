@@ -239,7 +239,7 @@
   }
 
   function inviteText(team, mem) {
-    return `Hi${mem.name ? ' ' + mem.name : ''}! I've added you to my team "${team.name}" on Nook.\n\n1. Open ${appUrl()}\n2. Tap the cloud button at the top and create an account with ${mem.email}\n3. Open the Team tab to see the tasks I give you.`;
+    return `Hi${mem.name ? ' ' + mem.name : ''}! I've added you to my team "${team.name}" on Nook.\n\n1. Open ${appUrl()}\n2. Tap the cloud button at the top → Create an account, using ${mem.email}\n3. Open the Team tab to see the tasks I give you.\n\nGet Nook on your phone (iPhone or Android): ${N.install.url()}`;
   }
   function shareInvite(team, mem) {
     const text = inviteText(team, mem);

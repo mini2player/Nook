@@ -290,49 +290,106 @@
       });
       return m;
     }
-    const body = document.createElement('div');
-    body.innerHTML = `<p class="muted small">Sign in to keep your boards and projects in sync across your phone and computer.</p>
-      <form class="auth-form">
-        <label class="field"><span>Email</span><input class="input" type="email" name="email" autocomplete="email" required></label>
-        <label class="field"><span>Password</span><input class="input" type="password" name="password" autocomplete="current-password" minlength="6" required></label>
-        <p class="auth-msg small"></p>
-        <div class="btn-row"><button class="btn primary" type="submit" data-mode="in">Sign in</button><button class="btn" type="submit" data-mode="up">Create account</button></div>
-      </form>`;
-    const m = N.ui.modal({ title: 'Sign in to sync', body });
-    const form = body.querySelector('form'), msg = body.querySelector('.auth-msg');
-    let mode = 'in';
-    form.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.mode; }));
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const email = form.email.value.trim(), password = form.password.value;
-      msg.className = 'auth-msg small'; msg.textContent = mode === 'in' ? 'Signing in…' : 'Creating account…';
-      form.querySelectorAll('button').forEach((b) => (b.disabled = true));
-      try {
-        if (mode === 'up') {
-          const r = await Y.signUp(email, password);
-          if (r === 'confirm') { msg.className = 'auth-msg small ok'; msg.textContent = 'Check your email and click the confirmation link, then come back and sign in.'; form.querySelectorAll('button').forEach((b) => (b.disabled = false)); return; }
-        } else {
-          m.close();
-          await Y.signIn(email, password);
-          N.ui.toast('Signed in — syncing is on');
-          return;
-        }
-        m.close();
-        N.ui.toast('Account created — syncing is on');
-      } catch (err) {
-        if (mode === 'in') { Y.openAccount(); setTimeout(() => { const mm = document.querySelector('.auth-msg'); if (mm) { mm.className = 'auth-msg small err'; mm.textContent = friendly(err); } const em = document.querySelector('.auth-form [name=email]'); if (em) em.value = email; }, 50); return; }
-        msg.className = 'auth-msg small err'; msg.textContent = friendly(err);
-        form.querySelectorAll('button').forEach((b) => (b.disabled = false));
-      }
-    });
-    setTimeout(() => form.email.focus(), 30);
+    return authModal('in');
   };
+
+  /* sign in / create account / forgot password / set a new password — one dialog, four screens */
+  const backURL = () => encodeURIComponent(location.origin + location.pathname);
+  const TITLES = { in: 'Sign in', up: 'Create your account', forgot: 'Reset your password', reset: 'Set a new password' };
+  function authModal(mode, opts = {}) {
+    const body = document.createElement('div');
+    let email = opts.email || '';
+    const m = N.ui.modal({ title: TITLES[mode], cls: 'auth-modal', body, onClose: opts.onClose });
+    const pw = (name, label, ac) => `<label class="field"><span>${label}</span><input class="input" type="password" name="${name}" autocomplete="${ac}" minlength="6" required></label>`;
+    const emailField = () => `<label class="field"><span>Email</span><input class="input" type="email" name="email" autocomplete="email" value="${esc(email)}" required></label>`;
+    const VIEWS = {
+      in: () => `<p class="muted small">Welcome back. Sign in to sync your boards and projects across your phone and computer.</p>
+        ${emailField()}${pw('password', 'Password', 'current-password')}
+        <div class="auth-forgot"><button type="button" class="link-btn" data-go="forgot">Forgot password?</button></div>
+        <p class="auth-msg small"></p>
+        <button class="btn primary block" type="submit">Sign in</button>
+        <p class="auth-switch small muted">New to Nook? <button type="button" class="link-btn" data-go="up">Create an account</button></p>`,
+      up: () => `<p class="muted small">Make a free account to back up your work and use it on every device.</p>
+        ${emailField()}${pw('password', 'Password (at least 6 characters)', 'new-password')}${pw('password2', 'Confirm password', 'new-password')}
+        <p class="auth-msg small"></p>
+        <button class="btn primary block" type="submit">Create account</button>
+        <p class="auth-switch small muted">Already have an account? <button type="button" class="link-btn" data-go="in">Sign in</button></p>`,
+      forgot: () => `<p class="muted small">Enter the email you signed up with and we'll send you a link to set a new password.</p>
+        ${emailField()}
+        <p class="auth-msg small"></p>
+        <button class="btn primary block" type="submit">Send reset link</button>
+        <p class="auth-switch small muted"><button type="button" class="link-btn" data-go="in">Back to sign in</button></p>`,
+      reset: () => `<p class="muted small">Choose a new password for <b>${esc(Y.session ? Y.session.user.email : '')}</b>.</p>
+        ${pw('password', 'New password', 'new-password')}${pw('password2', 'Confirm new password', 'new-password')}
+        <p class="auth-msg small"></p>
+        <button class="btn primary block" type="submit">Save new password</button>`,
+    };
+    const done = (text) => {
+      body.innerHTML = `<div class="auth-done">${icon('mail')}<h3>Check your email</h3><p class="muted small">${text}</p>
+        <button class="btn block" type="button" data-go="in">Back to sign in</button></div>`;
+      body.querySelector('[data-go]').addEventListener('click', () => show('in'));
+    };
+    function show(next) {
+      mode = next;
+      const h = m.el.querySelector('.modal-head h2'); if (h) h.textContent = TITLES[mode];
+      body.innerHTML = `<form class="auth-form" novalidate>${VIEWS[mode]()}</form>`;
+      const form = body.querySelector('form');
+      form.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => { if (form.email) email = form.email.value.trim(); show(b.dataset.go); }));
+      form.addEventListener('submit', (e) => { e.preventDefault(); submit(form); });
+      setTimeout(() => { const f = (form.email && !email ? form.email : form.password) || form.querySelector('input'); if (f) f.focus(); }, 30);
+    }
+    const say = (form, text, kind = '') => { const el = form.querySelector('.auth-msg'); el.className = 'auth-msg small ' + kind; el.textContent = text; };
+    const busy = (form, on) => form.querySelectorAll('button, input').forEach((b) => (b.disabled = on));
+    async function submit(form) {
+      if (form.email) email = form.email.value.trim();
+      const password = form.password ? form.password.value : '';
+      if (form.email && !/^\S+@\S+\.\S+$/.test(email)) return say(form, 'Enter a valid email address.', 'err');
+      if (form.password && password.length < 6) return say(form, 'Password needs at least 6 characters.', 'err');
+      if (form.password2 && form.password2.value !== password) return say(form, 'The two passwords do not match.', 'err');
+      busy(form, true);
+      try {
+        if (mode === 'in') {
+          say(form, 'Signing in…');
+          const j = await authPost('token?grant_type=password', { email, password });
+          m.close(); takeSession(j);
+          N.ui.toast('Signed in — syncing is on');
+          await firstSync();
+        } else if (mode === 'up') {
+          say(form, 'Creating your account…');
+          const j = await authPost('signup?redirect_to=' + backURL(), { email, password });
+          if (j.access_token) { m.close(); takeSession(j); N.ui.toast('Account created — syncing is on'); await firstSync(); return; }
+          // Supabase answers a sign-up for an email that already has an account with a user without identities
+          if (j.identities && !j.identities.length) { busy(form, false); return say(form, 'There is already an account with this email. Sign in, or reset your password.', 'err'); }
+          done(`We sent a confirmation link to <b>${esc(email)}</b>. Open it on this device to finish creating your account — you'll be signed in automatically.`);
+        } else if (mode === 'forgot') {
+          say(form, 'Sending…');
+          await authPost('recover?redirect_to=' + backURL(), { email });
+          done(`If there's an account for <b>${esc(email)}</b>, a link to reset its password is on its way. Open it on this device to choose a new password.`);
+        } else if (mode === 'reset') {
+          say(form, 'Saving…');
+          await api('PUT', '/auth/v1/user', { password });
+          m.close();
+          N.ui.toast('Password changed — you are signed in');
+        }
+      } catch (err) {
+        busy(form, false);
+        say(form, friendly(err), 'err');
+      }
+    }
+    show(mode);
+    return m;
+  }
+  Y.openAuth = (mode = 'in') => (Y.enabled ? authModal(mode) : Y.openAccount());
+
   function friendly(err) {
     if (isNetErr(err)) return 'Could not reach the server. Check your connection.';
     const m = err.message || '';
     if (/invalid login/i.test(m)) return 'Wrong email or password.';
     if (/not confirmed/i.test(m)) return 'Please confirm your email first (check your inbox).';
-    return m;
+    if (/already registered|already exists/i.test(m)) return 'There is already an account with this email. Sign in, or reset your password.';
+    if (/rate limit|too many|security purposes/i.test(m)) return 'Too many emails sent just now. Please wait a minute and try again.';
+    if (/should be different/i.test(m)) return 'Pick a password different from your old one.';
+    try { const j = JSON.parse(m); return j.msg || j.message || j.error_description || m; } catch (e) { return m; }
   }
   async function signOutConfirm() {
     const pending = Y.meta.dirty;
@@ -359,6 +416,11 @@
     if (!r.ok) return false;
     const user = await r.json();
     takeSession({ access_token: access, refresh_token: p.get('refresh_token'), expires_in: +p.get('expires_in') || 3600, user });
+    if (p.get('type') === 'recovery') {
+      // came from a "reset password" email: ask for the new password, then sync as usual
+      authModal('reset', { onClose: () => { firstSync().catch(() => {}); } });
+      return true;
+    }
     N.ui.toast('Email confirmed — you are signed in');
     await firstSync();
     return true;
